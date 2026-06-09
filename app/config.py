@@ -28,7 +28,7 @@ INGEST_INTERVAL_SECONDS = int(os.getenv("INGEST_INTERVAL_SECONDS", 3600))
 VALKEY_URL = os.getenv("VALKEY_URL", "redis://localhost:6379/0")
 
 # Postgres Database
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://chatbot_user:chatbot_password@db:5432/alichatbot")
+DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://chatbot_user:chatbot_password@db:5432/Enterprise-Navigator-Chatbot")
 CACHE_NAMESPACE = os.getenv("CACHE_NAMESPACE", "v1")
 CACHE_TTL_EMBED_SECONDS = int(os.getenv("CACHE_TTL_EMBED_SECONDS", 7 * 24 * 3600))
 CACHE_TTL_ANSWER_SECONDS = int(os.getenv("CACHE_TTL_ANSWER_SECONDS", 24 * 3600))

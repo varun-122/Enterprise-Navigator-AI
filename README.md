@@ -1,4 +1,4 @@
-# AliChatbot — Google Drive RAG Chatbot
+# Enterprise-Navigator-AI — Google Drive RAG Chatbot
 
 A Retrieval-Augmented Generation (RAG) chatbot that answers questions from your **Google Drive** documents using **Gemini** as the LLM, **Ollama (nomic-embed-text)** for embeddings, and **Qdrant** as the vector store.
 
@@ -30,26 +30,27 @@ User Question
 
 ### Components
 
-| Component | Technology | Purpose |
-|---|---|---|
-| **API Server** | FastAPI + Uvicorn | REST API, `/chat` endpoint |
-| **LLM** | Gemini 2.5 Flash (Google AI) | Answer generation |
-| **Embeddings** | Ollama `nomic-embed-text` | Text → vector conversion |
-| **Vector DB** | Qdrant | Document search + semantic cache |
-| **Cache** | Valkey (Redis-compatible) | Embedding + answer exact cache |
-| **Document Source** | Google Drive | PDF, TXT, DOCX, Google Docs/Sheets/Slides |
+| Component           | Technology                   | Purpose                                   |
+| ------------------- | ---------------------------- | ----------------------------------------- |
+| **API Server**      | FastAPI + Uvicorn            | REST API, `/chat` endpoint                |
+| **LLM**             | Gemini 2.5 Flash (Google AI) | Answer generation                         |
+| **Embeddings**      | Ollama `nomic-embed-text`    | Text → vector conversion                  |
+| **Vector DB**       | Qdrant                       | Document search + semantic cache          |
+| **Cache**           | Valkey (Redis-compatible)    | Embedding + answer exact cache            |
+| **Document Source** | Google Drive                 | PDF, TXT, DOCX, Google Docs/Sheets/Slides |
 
 ### Qdrant Collections
 
-| Collection | Purpose |
-|---|---|
-| `drive_docs` | Chunked document embeddings (768-dim) |
-| `ingestion_state` | Tracks last ingested `modifiedTime` per file |
-| `llm_semantic_cache` | Caches LLM answers by semantic similarity |
+| Collection           | Purpose                                      |
+| -------------------- | -------------------------------------------- |
+| `drive_docs`         | Chunked document embeddings (768-dim)        |
+| `ingestion_state`    | Tracks last ingested `modifiedTime` per file |
+| `llm_semantic_cache` | Caches LLM answers by semantic similarity    |
 
 ### Ingestion Pipeline
 
 On startup (and every `INGEST_INTERVAL_SECONDS`), the app:
+
 1. Lists all files in the configured Google Drive folder
 2. Skips files whose `modifiedTime` hasn't changed (incremental)
 3. Extracts text (PDF via `pdfplumber`, plain text, Google Docs/Sheets/Slides via export)
@@ -57,6 +58,7 @@ On startup (and every `INGEST_INTERVAL_SECONDS`), the app:
 5. Upserts vectors into Qdrant
 
 You can also trigger ingestion manually:
+
 ```bash
 # Docker
 docker compose run --rm app python scripts/ingest_drive.py
@@ -85,22 +87,22 @@ Copy `.env.example` to `.env` and fill in your values:
 cp .env.example .env
 ```
 
-| Variable | Required | Default | Description |
-|---|---|---|---|
-| `GOOGLE_API_KEY` | ✅ | — | Gemini API key |
-| `DRIVE_FOLDER_ID` | ✅ | — | Google Drive folder ID to ingest from |
-| `DRIVE_SA_JSON` | ✅ | `service_account.json` | Path to service account JSON |
-| `QDRANT_URL` | | `http://localhost:6333/dashboard` | Qdrant instance URL |
-| `VALKEY_URL` | | `redis://localhost:6379/0` | Valkey/Redis URL |
-| `OLLAMA_BASE_URL` | | `http://localhost:11434` | Ollama server URL |
-| `INGEST_INTERVAL_SECONDS` | | `3600` | How often to re-ingest Drive (seconds) |
-| `TOP_K` | | `5` | Number of document chunks retrieved per query |
-| `MAX_OUTPUT_TOKENS` | | `2048` | Max tokens in LLM response |
-| `CACHE_NAMESPACE` | | `v1` | Cache key namespace (bump to invalidate all caches) |
-| `CACHE_TTL_EMBED_SECONDS` | | `604800` | Embedding cache TTL (7 days) |
-| `CACHE_TTL_ANSWER_SECONDS` | | `86400` | Answer cache TTL (1 day) |
-| `SEMANTIC_CACHE_MIN_SCORE` | | `0.9` | Minimum cosine similarity to use a cached answer |
-| `SEMANTIC_CACHE_TTL_SECONDS` | | `86400` | Semantic cache TTL (1 day) |
+| Variable                     | Required | Default                           | Description                                         |
+| ---------------------------- | -------- | --------------------------------- | --------------------------------------------------- |
+| `GOOGLE_API_KEY`             | ✅       | —                                 | Gemini API key                                      |
+| `DRIVE_FOLDER_ID`            | ✅       | —                                 | Google Drive folder ID to ingest from               |
+| `DRIVE_SA_JSON`              | ✅       | `service_account.json`            | Path to service account JSON                        |
+| `QDRANT_URL`                 |          | `http://localhost:6333/dashboard` | Qdrant instance URL                                 |
+| `VALKEY_URL`                 |          | `redis://localhost:6379/0`        | Valkey/Redis URL                                    |
+| `OLLAMA_BASE_URL`            |          | `http://localhost:11434`          | Ollama server URL                                   |
+| `INGEST_INTERVAL_SECONDS`    |          | `3600`                            | How often to re-ingest Drive (seconds)              |
+| `TOP_K`                      |          | `5`                               | Number of document chunks retrieved per query       |
+| `MAX_OUTPUT_TOKENS`          |          | `2048`                            | Max tokens in LLM response                          |
+| `CACHE_NAMESPACE`            |          | `v1`                              | Cache key namespace (bump to invalidate all caches) |
+| `CACHE_TTL_EMBED_SECONDS`    |          | `604800`                          | Embedding cache TTL (7 days)                        |
+| `CACHE_TTL_ANSWER_SECONDS`   |          | `86400`                           | Answer cache TTL (1 day)                            |
+| `SEMANTIC_CACHE_MIN_SCORE`   |          | `0.9`                             | Minimum cosine similarity to use a cached answer    |
+| `SEMANTIC_CACHE_TTL_SECONDS` |          | `86400`                           | Semantic cache TTL (1 day)                          |
 
 ---
 
@@ -121,7 +123,7 @@ cp .env.example .env
 
 ```bash
 git clone <repo-url>
-cd AliChatbot
+cd Enterprise-Navigator-AI
 cp .env.example .env
 # Edit .env with your GOOGLE_API_KEY and DRIVE_FOLDER_ID
 ```
@@ -129,8 +131,9 @@ cp .env.example .env
 ### 2. Add your service account
 
 Place your Google service account JSON at the project root:
+
 ```
-AliChatbot/
+Enterprise-Navigator-AI/
 └── service_account.json   ← here
 ```
 
@@ -149,9 +152,10 @@ docker compose up --build -d
 ```
 
 This starts:
-- `alichatbot-app-1` — FastAPI app on port `8000`
-- `alichatbot-qdrant-1` — Qdrant on port `6333`
-- `alichatbot-valkey-1` — Valkey on port `6379`
+
+- `Enterprise-Navigator-AI-app-1` — FastAPI app on port `8000`
+- `Enterprise-Navigator-AI-qdrant-1` — Qdrant on port `6333`
+- `Enterprise-Navigator-AI-valkey-1` — Valkey on port `6379`
 
 The app connects to Ollama running on your host via `host.docker.internal:11434`.
 
@@ -197,7 +201,7 @@ docker compose up --build -d
 
 ```bash
 git clone <repo-url>
-cd AliChatbot
+cd Enterprise-Navigator-AI
 cp .env.example .env
 # Edit .env — set QDRANT_URL=http://localhost:6333, VALKEY_URL=redis://localhost:6379/0
 ```
@@ -205,7 +209,7 @@ cp .env.example .env
 ### 2. Add your service account
 
 ```
-AliChatbot/
+Enterprise-Navigator-AI/
 └── service_account.json
 ```
 
@@ -266,6 +270,7 @@ curl -X POST http://localhost:8000/chat \
 Ask a question against your ingested documents.
 
 **Request:**
+
 ```json
 {
   "question": "What is the IT security password policy?"
@@ -273,6 +278,7 @@ Ask a question against your ingested documents.
 ```
 
 **Response:**
+
 ```json
 {
   "answer": "According to the IT Security Policy, passwords must be at least 12 characters long..."
@@ -288,7 +294,7 @@ Interactive Swagger UI — [http://localhost:8000/docs](http://localhost:8000/do
 ## Project Structure
 
 ```
-AliChatbot/
+Enterprise-Navigator-AI/
 ├── app/
 │   ├── main.py                  # FastAPI app + ingestion scheduler
 │   ├── config.py                # All env var configuration
@@ -322,11 +328,11 @@ AliChatbot/
 
 ## Troubleshooting
 
-| Problem | Fix |
-|---|---|
-| `ModuleNotFoundError: No module named 'app'` | Ensure `PYTHONPATH=/app` is set (already in Dockerfile) or run `export PYTHONPATH=$(pwd)` locally |
-| `model not found` (Ollama) | Run `ollama pull nomic-embed-text` on the host |
-| `Drive credentials file not found` | Check `service_account.json` exists and is mounted correctly |
-| `ingested: 0, skipped: N` | Files already ingested and unchanged. Delete Qdrant volume to force re-ingest: `docker compose down -v` |
-| Embedding dimension mismatch | If you switched embedding models, clear Qdrant: `docker compose down -v && docker compose up -d` then re-ingest |
-| Port `11434` already in use | Ollama is already running on host — this is expected and correct |
+| Problem                                      | Fix                                                                                                             |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `ModuleNotFoundError: No module named 'app'` | Ensure `PYTHONPATH=/app` is set (already in Dockerfile) or run `export PYTHONPATH=$(pwd)` locally               |
+| `model not found` (Ollama)                   | Run `ollama pull nomic-embed-text` on the host                                                                  |
+| `Drive credentials file not found`           | Check `service_account.json` exists and is mounted correctly                                                    |
+| `ingested: 0, skipped: N`                    | Files already ingested and unchanged. Delete Qdrant volume to force re-ingest: `docker compose down -v`         |
+| Embedding dimension mismatch                 | If you switched embedding models, clear Qdrant: `docker compose down -v && docker compose up -d` then re-ingest |
+| Port `11434` already in use                  | Ollama is already running on host — this is expected and correct                                                |
