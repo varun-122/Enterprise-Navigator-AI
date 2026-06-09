@@ -1,0 +1,17 @@
+fastapi
+uvicorn
+python-dotenv
+google-generativeai
+google-api-python-client
+google-auth
+qdrant-client
+pdfplumber
+redis>=5.0.0
+langchain
+google-auth-httplib2
+google-auth-oauthlib
+langchain_google_genai
+langchain-community
+langchain-ollama
+sqlalchemy
+psycopg2-binary

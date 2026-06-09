@@ -1,0 +1,66 @@
+services:
+  valkey:
+    image: valkey/valkey:latest
+    ports:
+      - '6379:6379'
+    volumes:
+      - valkey_data:/data
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: chatbot_user
+      POSTGRES_PASSWORD: chatbot_password
+      POSTGRES_DB: alichatbot
+    ports:
+      - '5433:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    ports:
+      - '6333:6333'
+    volumes:
+      - qdrant_storage:/qdrant/storage
+
+  app:
+    build: .
+    ports:
+      - '8000:8000'
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
+    environment:
+      # App config
+      QDRANT_URL: http://qdrant:6333
+      DATABASE_URL: postgresql://chatbot_user:chatbot_password@db:5432/alichatbot
+      INGEST_INTERVAL_SECONDS: ${INGEST_INTERVAL_SECONDS:-3600}
+      GOOGLE_APPLICATION_CREDENTIALS: /app/service_account.json
+      DRIVE_SA_JSON: /app/service_account.json
+      DRIVE_FOLDER_ID: ${DRIVE_FOLDER_ID}
+      VALKEY_URL: redis://valkey:6379/0
+      CACHE_TTL_EMBED_SECONDS: ${CACHE_TTL_EMBED_SECONDS:-604800}
+      CACHE_TTL_ANSWER_SECONDS: ${CACHE_TTL_ANSWER_SECONDS:-86400}
+      CACHE_NAMESPACE: ${CACHE_NAMESPACE:-v1}
+      SEMANTIC_CACHE_MIN_SCORE: ${SEMANTIC_CACHE_MIN_SCORE:-0.9}
+      SEMANTIC_CACHE_TTL_SECONDS: ${SEMANTIC_CACHE_TTL_SECONDS:-86400}
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      # Google API key must be provided via .env or environment
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY}
+    volumes:
+      # Provide your Google service account json at repo root
+      - ./service_account.json:/app/service_account.json:ro
+    depends_on:
+      - qdrant
+      - valkey
+      - db
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  qdrant_storage:
+  valkey_data:
+  postgres_data:
+
+
